@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:jetbrains_plugins/common/network/load_exception.dart';
 import 'package:jetbrains_plugins/features/plugin/domain/i_plugin_repository.dart';
@@ -11,13 +13,38 @@ class PluginListCubit extends Cubit<PluginListState> {
 
   static const int _pageSize = 20;
 
-  Future<void> load() => search(state.query);
+  /// Пауза после последнего нажатия клавиши. Пока пользователь печатает,
+  /// запросы в сеть не уходят: «kotlin» — это один запрос, а не шесть.
+  static const Duration _searchDelay = Duration(milliseconds: 400);
 
-  Future<void> search(String query) async {
+  /// Таймер отложенного поиска. Каждая новая буква отменяет предыдущий,
+  /// поэтому сработает только последний.
+  Timer? _searchTimer;
+
+  /// Немедленная загрузка: первый экран и кнопка «Повторить» не ждут паузы.
+  /// Таймер поиска здесь намеренно не отменяется: если пользователь уже
+  /// набрал новый запрос, после паузы выиграть должен он.
+  Future<void> load() => _load(state.query);
+
+  /// Ввод в поле поиска. Запрос уходит через [_searchDelay] после последнего
+  /// нажатия, а не на каждую букву: предыдущий таймер отменяется.
+  void search(String query) {
+    _searchTimer?.cancel();
+    _searchTimer = Timer(_searchDelay, () => _load(query.trim()));
+  }
+
+  Future<void> _load(String query) async {
     emit(PluginListLoading(query: query));
     final result = await _fetch(query);
     if (isClosed || state.query != query) return;
     emit(result);
+  }
+
+  /// Освобождает таймер: после закрытия Cubit не должен начинать загрузку.
+  @override
+  Future<void> close() {
+    _searchTimer?.cancel();
+    return super.close();
   }
 
   /// Экран вызывает метод, когда список докручен почти до конца, и может

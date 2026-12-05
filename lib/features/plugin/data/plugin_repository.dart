@@ -12,6 +12,8 @@ import 'package:jetbrains_plugins/features/plugin/domain/vendor_model.dart';
 /// Репозиторий на сети. Берёт DTO у датасорса и отдаёт наверх только модели
 /// приложения. Ошибки датасорса уже переведены в LoadException и идут наверх
 /// как есть, кроме 404 у детали и вендора: это не ошибка, а «записи нет».
+/// Ошибка оценки деталь не роняет: оценка необязательна и проглатывается,
+/// деталь откроется без неё.
 final class PluginRepository implements IPluginRepository {
   const PluginRepository(this._dataSource);
 
@@ -33,25 +35,38 @@ final class PluginRepository implements IPluginRepository {
   @override
   Future<PluginModel?> getPlugin(int id) async {
     final PluginDto plugin;
-    final RatingDto rating;
+    final RatingDto? rating;
     try {
       // Оценки в ответе плагина нет, её отдаёт отдельный адрес. Запросы не
-      // зависят друг от друга, поэтому идут параллельно.
+      // зависят друг от друга, поэтому идут параллельно. Оценка
+      // необязательна: её ошибка не должна ронять деталь.
       (plugin, rating) = await (
         _dataSource.getPlugin(id),
-        _dataSource.getRating(id),
+        _ratingOrNull(id),
       ).wait;
     } on ParallelWaitError<
       (PluginDto?, RatingDto?),
       (AsyncError?, AsyncError?)
     > catch (error) {
       // .wait у пары бросает не исходную ошибку, а ParallelWaitError с
-      // ошибками обоих запросов. Ошибка самого плагина важнее.
-      final first = (error.errors.$1 ?? error.errors.$2)!;
+      // ошибками обоих запросов. Ошибки /rating _ratingOrNull превращает в
+      // null, а по контракту датасорса сбои приходят только как LoadException,
+      // поэтому в $1 может быть лишь ошибка плагина.
+      final first = error.errors.$1!;
       if (first.error is NotFoundException) return null;
       Error.throwWithStackTrace(first.error, first.stackTrace);
     }
-    return plugin.toModel(rating: rating.average);
+    return plugin.toModel(rating: rating?.average);
+  }
+
+  /// Оценка необязательна: любая LoadException от `/rating` значит «оценки
+  /// нет», а сам плагин при этом уже пришёл и показывается как обычно.
+  Future<RatingDto?> _ratingOrNull(int id) async {
+    try {
+      return await _dataSource.getRating(id);
+    } on LoadException {
+      return null;
+    }
   }
 
   @override
