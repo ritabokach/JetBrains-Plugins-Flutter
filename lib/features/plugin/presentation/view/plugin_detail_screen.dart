@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:jetbrains_plugins/common/navigation/app_router.dart';
+import 'package:jetbrains_plugins/common/navigation/app_navigation.dart';
 import 'package:jetbrains_plugins/common/widgets/app_scaffold.dart';
 import 'package:jetbrains_plugins/common/widgets/content_width.dart';
 import 'package:jetbrains_plugins/common/widgets/load_error_view.dart';
@@ -14,6 +13,7 @@ import 'package:jetbrains_plugins/features/plugin/presentation/bloc/detail/plugi
 import 'package:jetbrains_plugins/features/plugin/presentation/utils/plugin_format.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/card_surface.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/fact_row.dart';
+import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/favorite_button.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/plugin_avatar.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/pricing_chip.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/section.dart';
@@ -32,6 +32,18 @@ class PluginDetailScreen extends StatelessWidget {
           PluginDetailBloc(context.read<IPluginRepository>())
             ..add(PluginDetailOpened(id)),
       child: AppScaffold(
+        actions: [
+          // Звезда появляется, когда плагин загружен: в избранное кладём
+          // плагин целиком, а не только номер.
+          BlocBuilder<PluginDetailBloc, PluginDetailState>(
+            builder: (context, state) => switch (state) {
+              PluginDetailLoaded(:final plugin) => FavoriteButton(
+                plugin: plugin,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ],
         body: BlocBuilder<PluginDetailBloc, PluginDetailState>(
           builder: (context, state) => switch (state) {
             PluginDetailLoading() => const Center(
@@ -144,7 +156,7 @@ class _VendorLink extends StatelessWidget {
     final theme = Theme.of(context);
     final slug = plugin.vendor.slug;
     return CardSurface(
-      onTap: slug == null ? null : () => context.push(AppRoutes.vendor(slug)),
+      onTap: slug == null ? null : () => openVendor(context, slug),
       child: Row(
         children: [
           Expanded(
