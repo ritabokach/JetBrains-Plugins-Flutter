@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-import 'package:jetbrains_plugins/common/navigation/app_router.dart';
+import 'package:jetbrains_plugins/common/navigation/app_navigation.dart';
 import 'package:jetbrains_plugins/common/widgets/app_scaffold.dart';
 import 'package:jetbrains_plugins/common/widgets/content_width.dart';
 import 'package:jetbrains_plugins/common/widgets/load_error_view.dart';
@@ -82,7 +81,8 @@ class _VendorContent extends StatelessWidget {
           final plugin = plugins[index - 2];
           return PluginCard(
             plugin: plugin,
-            onTap: () => context.push(AppRoutes.plugin(plugin.id)),
+            // В узком окне push: «назад» вернёт в вендор.
+            onTap: () => openPlugin(context, plugin.id),
           );
         },
       ),
