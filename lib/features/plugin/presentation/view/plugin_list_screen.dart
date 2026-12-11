@@ -8,6 +8,7 @@ import 'package:jetbrains_plugins/common/widgets/load_error_view.dart';
 import 'package:jetbrains_plugins/common/widgets/message_view.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/bloc/list/plugin_list_cubit.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/bloc/list/plugin_list_state.dart';
+import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/cache_banner.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/plugin_card.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/view/widgets/search_field.dart';
 import 'package:jetbrains_plugins/l10n/app_localizations.dart';
@@ -20,6 +21,13 @@ class PluginListScreen extends StatelessWidget {
     final cubit = context.read<PluginListCubit>();
     final l10n = AppLocalizations.of(context);
     return AppScaffold(
+      actions: [
+        IconButton(
+          onPressed: () => context.push(AppRoutes.favorites),
+          tooltip: l10n.actionOpenFavorites,
+          icon: const Icon(Icons.star),
+        ),
+      ],
       body: ContentWidth(
         child: Column(
           children: [
@@ -29,6 +37,13 @@ class PluginListScreen extends StatelessWidget {
                 initialQuery: cubit.state.query,
                 onChanged: cubit.search,
               ),
+            ),
+            // Плашка видна, только когда хоть одна страница прочитана из
+            // хранилища.
+            BlocSelector<PluginListCubit, PluginListState, bool>(
+              selector: (state) => state is PluginListLoaded && state.fromCache,
+              builder: (context, fromCache) =>
+                  fromCache ? const CacheBanner() : const SizedBox.shrink(),
             ),
             Expanded(
               child: BlocBuilder<PluginListCubit, PluginListState>(
@@ -105,7 +120,10 @@ class _PluginListState extends State<_PluginList> {
         final plugin = items[index];
         return PluginCard(
           plugin: plugin,
-          onTap: () => context.push(AppRoutes.plugin(plugin.id)),
+          // go, а не push: в широком окне новый плагин заменит открытый
+          // справа, а не ляжет поверх. В узком под деталью всё равно лежит
+          // список: маршрут вложенный, стрелка «назад» есть.
+          onTap: () => context.go(AppRoutes.plugin(plugin.id)),
         );
       },
     );

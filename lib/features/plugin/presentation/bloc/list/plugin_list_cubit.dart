@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:jetbrains_plugins/common/network/load_exception.dart';
 import 'package:jetbrains_plugins/features/plugin/domain/i_plugin_repository.dart';
-import 'package:jetbrains_plugins/features/plugin/domain/plugin_model.dart';
+import 'package:jetbrains_plugins/features/plugin/domain/plugin_page_model.dart';
 import 'package:jetbrains_plugins/features/plugin/presentation/bloc/list/plugin_list_state.dart';
 
 class PluginListCubit extends Cubit<PluginListState> {
@@ -61,6 +61,7 @@ class PluginListCubit extends Cubit<PluginListState> {
       items: current.items,
       hasMore: true,
       isLoadingMore: true,
+      fromCache: current.fromCache,
     );
     emit(loading);
     try {
@@ -76,9 +77,11 @@ class PluginListCubit extends Cubit<PluginListState> {
           query: current.query,
           items: [
             ...current.items,
-            ...next.where((plugin) => !shown.contains(plugin.id)),
+            ...next.items.where((plugin) => !shown.contains(plugin.id)),
           ],
-          hasMore: next.length == _pageSize,
+          hasMore: next.items.length == _pageSize,
+          // Плашка остаётся, если хоть одна страница пришла из хранилища.
+          fromCache: current.fromCache || next.fromCache,
         ),
       );
     } on LoadException catch (error) {
@@ -89,6 +92,7 @@ class PluginListCubit extends Cubit<PluginListState> {
           items: current.items,
           hasMore: true,
           loadMoreError: error,
+          fromCache: current.fromCache,
         ),
       );
     }
@@ -96,21 +100,29 @@ class PluginListCubit extends Cubit<PluginListState> {
 
   Future<PluginListState> _fetch(String query) async {
     try {
-      final items = await _page(query, offset: 0);
+      final page = await _page(query, offset: 0);
       return PluginListLoaded(
         query: query,
-        items: items,
-        hasMore: items.length == _pageSize,
+        items: page.items,
+        hasMore: page.items.length == _pageSize,
+        fromCache: page.fromCache,
       );
     } on LoadException catch (error) {
       return PluginListFailure(query: query, error: error);
     }
   }
 
-  Future<List<PluginModel>> _page(String query, {required int offset}) {
+  Future<PluginPageModel> _page(String query, {required int offset}) async {
     final needle = query.trim();
-    return needle.isEmpty
-        ? _repository.getPlugins(offset: offset, limit: _pageSize)
-        : _repository.searchPlugins(needle, offset: offset, limit: _pageSize);
+    // У поиска кэша нет: без сети он покажет ошибку, как и раньше.
+    if (needle.isEmpty) {
+      return _repository.getPlugins(offset: offset, limit: _pageSize);
+    }
+    final found = await _repository.searchPlugins(
+      needle,
+      offset: offset,
+      limit: _pageSize,
+    );
+    return PluginPageModel(items: found, fromCache: false);
   }
 }
