@@ -5,6 +5,7 @@
     "description": "Заголовок в шапке, во вкладке браузера и в заголовке окна"
   },
   "actionToggleTheme": "Переключить тему",
+  "actionToggleLanguage": "Переключить язык",
   "cardDownloads": "{downloads} загрузок",
   "@cardDownloads": {
     "placeholders": {
@@ -99,5 +100,30 @@
   "pageNotFound": "Такой страницы нет",
   "@pageNotFound": {
     "description": "Адрес, которого нет среди маршрутов"
+  },
+  "actionOpenFavorites": "Избранное",
+  "actionAddFavorite": "Добавить в избранное",
+  "actionRemoveFavorite": "Убрать из избранного",
+  "favoritesEmpty": "В избранном пока пусто. Нажмите звезду на странице плагина",
+  "cacheBanner": "Нет связи с сервером. Показаны сохранённые данные",
+  "selectPluginHint": "Выберите плагин в списке",
+  "actionExportFavorites": "Экспортировать избранное",
+  "exportSavedTo": "Файл сохранён: {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportDownloaded": "Файл отдан браузеру, он в загрузках",
+  "exportNotSupported": "На этой платформе экспорт файла недоступен",
+  "exportFailed": "Не удалось сохранить файл: {reason}",
+  "@exportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }

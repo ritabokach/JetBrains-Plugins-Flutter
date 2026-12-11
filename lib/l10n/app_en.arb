@@ -2,6 +2,7 @@
   "@@locale": "en",
   "appTitle": "JetBrains Plugins",
   "actionToggleTheme": "Toggle theme",
+  "actionToggleLanguage": "Toggle language",
   "cardDownloads": "{downloads} downloads",
   "cardRating": "★ {rating}",
   "cardNoRating": "no ratings",
@@ -36,5 +37,16 @@
   "vendorPlugins": "Plugins by this vendor: {count}",
   "pluginNotFound": "There is no plugin {id} in the catalog",
   "vendorNotFound": "There is no vendor “{slug}” in the catalog",
-  "pageNotFound": "Page not found"
+  "pageNotFound": "Page not found",
+  "actionOpenFavorites": "Favorites",
+  "actionAddFavorite": "Add to favorites",
+  "actionRemoveFavorite": "Remove from favorites",
+  "favoritesEmpty": "No favorites yet. Tap the star on a plugin page",
+  "cacheBanner": "No connection. Showing saved data",
+  "selectPluginHint": "Select a plugin in the list",
+  "actionExportFavorites": "Export favorites",
+  "exportSavedTo": "File saved: {path}",
+  "exportDownloaded": "File handed to the browser, check Downloads",
+  "exportNotSupported": "File export is not available on this platform",
+  "exportFailed": "Could not save the file: {reason}"
 }
