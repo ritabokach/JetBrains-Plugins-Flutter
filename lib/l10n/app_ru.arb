@@ -5,6 +5,7 @@
     "description": "Заголовок в шапке, во вкладке браузера и в заголовке окна"
   },
   "actionToggleTheme": "Переключить тему",
+  "actionToggleLanguage": "Переключить язык",
   "cardDownloads": "{downloads} загрузок",
   "@cardDownloads": {
     "placeholders": {
@@ -36,11 +37,21 @@
   "@listEmpty": {
     "description": "Каталог загрузился, но в нём нет ни одной записи"
   },
-  "listError": "Не удалось загрузить плагины",
-  "@listError": {
-    "description": "Репозиторий вернул ошибку при загрузке или поиске"
+  "actionRetry": "Повторить",
+  "errorNoConnection": "Нет связи с сервером. Проверьте интернет",
+  "@errorNoConnection": {
+    "description": "Нет сети, сервер недоступен или в браузере ответ без заголовка CORS"
   },
-  "listRetry": "Повторить",
+  "errorTimeout": "Сервер долго не отвечает",
+  "errorServer": "Ошибка сервера ({code})",
+  "@errorServer": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBadResponse": "Сервер прислал непонятный ответ",
   "pricingFree": "Бесплатно",
   "pricingFreemium": "Условно бесплатно",
   "pricingPaid": "Платно",
@@ -77,17 +88,42 @@
       }
     }
   },
-  "vendorNotFound": "Вендора с номером {id} в каталоге нет",
+  "vendorNotFound": "Вендора «{slug}» в каталоге нет",
   "@vendorNotFound": {
-    "description": "Номер вендора из адресной строки не нашёлся",
+    "description": "Ключ вендора из адресной строки не нашёлся",
     "placeholders": {
-      "id": {
-        "type": "int"
+      "slug": {
+        "type": "String"
       }
     }
   },
   "pageNotFound": "Такой страницы нет",
   "@pageNotFound": {
     "description": "Адрес, которого нет среди маршрутов"
+  },
+  "actionOpenFavorites": "Избранное",
+  "actionAddFavorite": "Добавить в избранное",
+  "actionRemoveFavorite": "Убрать из избранного",
+  "favoritesEmpty": "В избранном пока пусто. Нажмите звезду на странице плагина",
+  "cacheBanner": "Нет связи с сервером. Показаны сохранённые данные",
+  "selectPluginHint": "Выберите плагин в списке",
+  "actionExportFavorites": "Экспортировать избранное",
+  "exportSavedTo": "Файл сохранён: {path}",
+  "@exportSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "exportDownloaded": "Файл отдан браузеру, он в загрузках",
+  "exportNotSupported": "На этой платформе экспорт файла недоступен",
+  "exportFailed": "Не удалось сохранить файл: {reason}",
+  "@exportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
   }
 }
